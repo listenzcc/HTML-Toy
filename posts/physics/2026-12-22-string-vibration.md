@@ -9,14 +9,16 @@ tags:
   - 驻波
   - 有限差分
 created: 2026-12-22
-toy: ../toys/string-vibration.html
+category: physics
+date: 2026-12-22
+toy: ../../toys/physics/2026-12-22-string-vibration.html
 source: https://chat.deepseek.com/share/wun3h9soozmpkrph6a
 ---
 
 # 一维弦振动：微分方程、通解、边界条件、色散与驻波
 
 > [!note] 关联 Toy
-> 交互模拟页面：[Toy 01 一维弦振动](../toys/string-vibration.html)。可切换本征模、折线、波包初值，调节波速 $c$、地基特征频率 $\omega_0$、阻尼率 $\gamma$ 与 CFL 数，同步观察模态谱和色散关系。
+> 交互模拟页面：[Toy 01 一维弦振动](../../toys/physics/2026-12-22-string-vibration.html)。可切换本征模、折线、波包初值，调节波速 $c$、地基特征频率 $\omega_0$、阻尼率 $\gamma$ 与 CFL 数，同步观察模态谱和色散关系。
 
 ## 问题起点
 
@@ -149,4 +151,4 @@ Toy 默认参数：$L=1\ \mathrm{m}$、$T=1000\ \mathrm{N}$、$N=240$ 段、$c=1
 
 取基模初值 $A=0.32$，在 400 步内与解析解 $A\cos(\pi t)$ 对比，最大绝对误差 $1.88\times10^{-3}$，相对误差 $0.59\%$，与 leapfrog 的二阶时间离散误差一致。
 
-本文公式、参数与符号口径与 [Toy 01](../toys/string-vibration.html) 保持同步。
+本文公式、参数与符号口径与 [Toy 01](../../toys/physics/2026-12-22-string-vibration.html) 保持同步。
