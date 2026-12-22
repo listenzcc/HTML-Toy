@@ -8,6 +8,7 @@ The toy application of HTML in gh-pages. No module, No backend, Just Toys.
 index.html                    目录首页
 assets/base.css               统一 light theme 与页面布局
 toys/string-vibration.html    Toy 01 · 一维弦振动
+posts/string-vibration.md     Toy 01 配套笔记（Obsidian 格式）
 ```
 
 ## 统一约定
@@ -15,6 +16,7 @@ toys/string-vibration.html    Toy 01 · 一维弦振动
 - 纯静态文件：无构建步骤、无 JS 模块、无后端、无外部 CDN 依赖；公式使用浏览器原生 MathML。
 - Light theme：公共样式集中在 `assets/base.css`。
 - 每个 toy 是独立页面，内容顺序固定为：**顶层标题 → toy 交互或动画 → 具体说明内容**。
+- 每个 toy 在 `posts/` 下配一篇同名 `.md` 笔记，采用 Obsidian 格式：YAML frontmatter（`title` / `aliases` / `tags` / `toy` / `source`）、callouts、行内 `$...$` 与多行 `$$...$$` 公式。HTML 页面与目录卡片均提供对应笔记入口。
 
 ## 本地预览与发布
 
