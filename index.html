@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML-Toy — 纯静态交互玩具</title>
+  <link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="index.html">HTML-Toy <span class="brand-tag">gh-pages</span></a>
+      <nav class="site-nav">
+        <a href="index.html" class="active">目录</a>
+        <a href="toys/string-vibration.html">Toy 01</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="page-head">
+      <div class="eyebrow">Index / Toys</div>
+      <h1>HTML-Toy</h1>
+      <p class="lede">一组跑在 gh-pages 上的交互玩具。无构建步骤，无后端，每个 toy 是独立 HTML 页面。</p>
+      <div class="badge-row">
+        <span class="badge">纯静态 HTML / CSS / JS</span>
+        <span class="badge">Light theme</span>
+        <span class="badge">无模块 · 无后端</span>
+      </div>
+    </div>
+
+    <div class="section-label">Toys</div>
+    <div class="toy-grid">
+      <a class="card toy-card" href="toys/string-vibration.html">
+        <div class="toy-no">TOY 01</div>
+        <h2>一维弦振动：方程、通解、边界条件、色散与驻波</h2>
+        <p>拖拽参数观察行波与驻波，对比无色散理想弦与带弹性地基的有色散弦；从模态谱看见折线初值为何不变成余弦。</p>
+        <div class="toy-foot">打开 toy →</div>
+      </a>
+    </div>
+
+    <div class="layout-note">
+      <h2>页面统一约定</h2>
+      <ol>
+        <li><strong>顶层</strong>：标题、一句话说明与主题标签。</li>
+        <li><strong>中部</strong>：toy 本体，交互控件与动画画布。</li>
+        <li><strong>下部</strong>：具体说明内容，给出推导、公式与参数口径。</li>
+      </ol>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>HTML-Toy · static toys for gh-pages</span>
+      <span><a href="index.html">返回目录</a></span>
+    </div>
+  </footer>
+</body>
+</html>
