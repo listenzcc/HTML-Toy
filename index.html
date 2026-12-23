@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HTML-Toy — 纯静态交互玩具</title>
-  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/apple-minimal.css">
 </head>
 <body>
+  <a class="skip-link" href="#toys">跳到 Toy 目录</a>
+  <div class="sr-only" id="liveStatus" role="status" aria-live="polite">目录已就绪</div>
+
   <header class="site-header">
     <div class="site-header-inner">
       <a class="brand" href="index.html">HTML-Toy <span class="brand-tag">gh-pages</span></a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="主导航">
         <a href="index.html" class="active">目录</a>
         <a href="toys/physics/2026-12-22-string-vibration.html">Toy 01</a>
       </nav>
@@ -29,7 +32,7 @@
       </div>
     </div>
 
-    <div class="section-label">Toys</div>
+    <div class="section-label" id="toys">Toys</div>
     <div class="toy-grid">
       <a class="card toy-card" href="toys/physics/2026-12-22-string-vibration.html">
         <div class="toy-no">TOY 01 · 2026-12-22 · physics</div>

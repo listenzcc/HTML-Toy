@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Toy 01 · 一维弦振动</title>
-  <link rel="stylesheet" href="../../assets/base.css">
+  <link rel="stylesheet" href="../../assets/apple-minimal.css">
 </head>
 <body>
+  <a class="skip-link" href="#stage-sim">跳到交互模拟</a>
+  <div class="sr-only" id="liveStatus" role="status" aria-live="polite">交互模拟已就绪</div>
+
   <header class="site-header">
     <div class="site-header-inner">
       <a class="brand" href="../../index.html">HTML-Toy <span class="brand-tag">gh-pages</span></a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="主导航">
         <a href="../../index.html">目录</a>
         <a href="2026-12-22-string-vibration.html" class="active">Toy 01</a>
       </nav>
@@ -32,84 +35,37 @@
     </div>
 
     <!-- 2. 中部：toy 交互与动画 -->
-    <div class="section-label">Toy · 交互模拟</div>
+    <div class="section-label" id="stage-sim">Toy · 交互模拟</div>
     <div class="card stage">
-      <div class="stage-grid">
-        <div>
-          <div class="canvas-frame">
-            <canvas id="mainCanvas" width="900" height="340" aria-label="一维弦振动实时波形"></canvas>
-            <div class="canvas-caption">
-              <span>两端固定 <strong>y(0,t) = y(L,t) = 0</strong>，L = 1 m，T = 1000 N</span>
-              <span>物理时刻 <strong id="timeReadout">0.000 s</strong></span>
-            </div>
-          </div>
-
-          <div class="readouts">
-            <div class="readout"><div class="k">波速 c</div><div class="v" id="roC">1.00</div><div class="u">m/s</div></div>
-            <div class="readout"><div class="k">线密度 ρ = T/c²</div><div class="v" id="roRho">1000</div><div class="u">kg/m</div></div>
-            <div class="readout"><div class="k">CFL = cΔt/Δx</div><div class="v" id="roCfl">0.90</div><div class="u">≤ 1 稳定</div></div>
-            <div class="readout"><div class="k">时间步长 Δt</div><div class="v" id="roDt">3.75</div><div class="u">ms</div></div>
-            <div class="readout"><div class="k">地基系数 κ</div><div class="v" id="roKappa">0</div><div class="u">N/m²</div></div>
-            <div class="readout"><div class="k">基频 f₁</div><div class="v" id="roF1">0.500</div><div class="u">Hz</div></div>
-            <div class="readout"><div class="k">相速度 v_p(k₁)</div><div class="v" id="roVp">1.000</div><div class="u">m/s</div></div>
-            <div class="readout"><div class="k">群速度 v_g(k₁)</div><div class="v" id="roVg">1.000</div><div class="u">m/s</div></div>
-          </div>
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="mainCanvas" role="img" aria-label="一维弦振动实时波形" aria-describedby="mainCaption"></canvas>
+        <div class="canvas-caption" id="mainCaption">
+          <span>两端固定 <strong>y(0,t) = y(L,t) = 0</strong>，L = 1 m，T = 1000 N</span>
+          <span>物理时刻 <strong id="timeReadout">0.000 s</strong></span>
         </div>
+      </div>
 
-        <div class="controls">
-          <h3>参数与初值</h3>
-          <div class="control-group">
-            <label for="modeSelect">初始位移 y(x, 0)</label>
-            <select id="modeSelect">
-              <option value="mode1">基模 sin(πx/L)</option>
-              <option value="mode3">三阶模 sin(3πx/L)</option>
-              <option value="fold">折线：随机 2 点线性插值</option>
-              <option value="pulse">高斯波包（看色散）</option>
-              <option value="triangle">三角尖峰</option>
-            </select>
-          </div>
-          <div class="control-group">
-            <label>波速 c <span class="value" id="valC">1.00 m/s</span></label>
-            <input id="sliderC" type="range" min="0.3" max="2.0" step="0.05" value="1.0">
-          </div>
-          <div class="control-group">
-            <label>地基特征频率 ω₀ <span class="value" id="valW0">0.0 rad/s</span></label>
-            <input id="sliderW0" type="range" min="0" max="12" step="0.5" value="0">
-          </div>
-          <div class="control-group">
-            <label>阻尼率 γ <span class="value" id="valGamma">0.00 s⁻¹</span></label>
-            <input id="sliderGamma" type="range" min="0" max="1.5" step="0.05" value="0">
-          </div>
-          <div class="control-group">
-            <label>CFL 数 r = cΔt/Δx <span class="value" id="valR">0.90</span></label>
-            <input id="sliderR" type="range" min="0.25" max="1.00" step="0.01" value="0.90">
-          </div>
-          <div class="control-group">
-            <label>播放速度 <span class="value" id="valSpeed">1.0×</span></label>
-            <input id="sliderSpeed" type="range" min="0.25" max="2.0" step="0.25" value="1.0">
-          </div>
-          <div class="control-group check-row">
-            <label><input id="chkTrail" type="checkbox" checked> 时间残影</label>
-            <label><input id="chkNodes" type="checkbox" checked> 主导模态节点</label>
-          </div>
-          <div class="btn-row">
-            <button class="btn primary" id="btnPlay">暂停</button>
-            <button class="btn" id="btnReset">重置</button>
-            <button class="btn" id="btnReroll">换初值</button>
-          </div>
-        </div>
+      <div class="readouts" role="group" aria-label="解析读数">
+        <div class="readout"><div class="k">波速 c</div><div class="v" id="roC">1.00</div><div class="u">m/s</div></div>
+        <div class="readout"><div class="k">线密度 ρ = T/c²</div><div class="v" id="roRho">1000</div><div class="u">kg/m</div></div>
+        <div class="readout"><div class="k">CFL = cΔt/Δx</div><div class="v" id="roCfl">0.90</div><div class="u">≤ 1 稳定</div></div>
+        <div class="readout"><div class="k">时间步长 Δt</div><div class="v" id="roDt">3.75</div><div class="u">ms</div></div>
+        <div class="readout"><div class="k">foundation modulus κ</div><div class="v" id="roKappa">0</div><div class="u">N/m²</div></div>
+        <div class="readout"><div class="k">基频 f₁</div><div class="v" id="roF1">0.500</div><div class="u">Hz</div></div>
+        <div class="readout"><div class="k">相速度 v_p(k₁)</div><div class="v" id="roVp">1.000</div><div class="u">m/s</div></div>
+        <div class="readout"><div class="k">群速度 v_g(k₁)</div><div class="v" id="roVg">1.000</div><div class="u">m/s</div></div>
       </div>
 
       <div class="analysis-grid">
         <div class="card analysis-panel">
           <h3>初始位移的模态谱 Aₙ</h3>
-          <p>正弦级数投影；柱子越集中，波形越接近单一驻波模态。</p>
-          <canvas id="specCanvas" width="440" height="210" aria-label="初始位移模态谱"></canvas>
+          <p id="specDesc">正弦级数投影；当前初值「基模 sin(πx/L)」对应第 1 阶单根柱。</p>
+          <canvas id="specCanvas" width="440" height="210" role="img" aria-label="基模 sin(πx/L)的 16 阶离散模态谱，主导模态 n = 1"></canvas>
         </div>
         <div class="card analysis-panel">
           <h3>色散关系 ω(k)</h3>
-          <p>灰色虚线为理想弦 ω = ck；橙色曲线为当前 ω₀ 下的 ω = √(c²k² + ω₀²)。</p>
-          <canvas id="dispCanvas" width="440" height="210" aria-label="色散关系曲线"></canvas>
+          <p id="dispDesc">灰色虚线为理想弦 ω = ck；蓝色曲线为 c = 1.00 m/s、ω₀ = 0.0 rad/s 时的 ω = √(c²k² + ω₀²)；橙色圆点标出本征波数。</p>
+          <canvas id="dispCanvas" width="440" height="210" role="img" aria-label="理想弦与 c = 1.00 m/s、ω₀ = 0.0 rad/s 时的色散关系对照曲线"></canvas>
         </div>
       </div>
     </div>
@@ -129,31 +85,29 @@
       <section id="sec-eq">
         <h2>1. 微分方程</h2>
         <p>取均匀柔顺弦，平衡时沿 x 轴拉直，张力为 <strong>T</strong>，线密度为 <strong>ρ</strong>。小振幅横振动下，微元 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>x</mi></math></span> 两端张力的横向合力为 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi><msub><mi>y</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mi>d</mi><mi>x</mi></math></span>，微元质量为 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ρ</mi><mi>d</mi><mi>x</mi></math></span>。由牛顿第二定律：</p>
-        <span class="formula"><math display="block"><mrow><mi>ρ</mi><mi>d</mi><mi>x</mi><mo>⋅</mo><msub><mi>y</mi><mi>tt</mi></msub><mo>=</mo><mi>T</mi><msub><mi>y</mi><mi>xx</mi></msub><mi>d</mi><mi>x</mi><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><msub><mi>y</mi><mi>tt</mi></msub><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><msub><mi>y</mi><mi>xx</mi></msub><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>c</mi><mo>=</mo><msqrt><mfrac><mi>T</mi><mi>ρ</mi></mfrac></msqrt></mrow></math></span>
-        <p>若弦置于弹性地基上，每单位长度再受恢复力 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>-</mo><mi>κ</mi><mi>y</mi></math></span>，并计入线性阻尼 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>-</mo><mi>γ</mi><mi>ρ</mi><msub><mi>y</mi><mi>t</mi></msub></math></span>，方程扩展为：</p>
-        <span class="formula"><math display="block"><mrow><msub><mi>y</mi><mi>tt</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><msub><mi>y</mi><mi>xx</mi></msub><mo>−</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mi>y</mi><mo linebreak="nobreak">,</mo><mspace width="1em"/><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mo>=</mo><mfrac><mi>κ</mi><mi>ρ</mi></mfrac></mrow></math></span>
-        <table>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><mi>ρ</mi><mi>d</mi><mi>x</mi><mo>⋅</mo><msub><mi>y</mi><mi>tt</mi></msub><mo>=</mo><mi>T</mi><msub><mi>y</mi><mi>xx</mi></msub><mi>d</mi><mi>x</mi><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><msub><mi>y</mi><mi>tt</mi></msub><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><msub><mi>y</mi><mi>xx</mi></msub><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>c</mi><mo>=</mo><msqrt><mfrac><mi>T</mi><mi>ρ</mi></mfrac></msqrt></mrow></math></span>
+        <p>若弦置于弹性地基上，每单位长度再受 foundation modulus <strong>κ</strong> 的恢复力 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>-</mo><mi>κ</mi><mi>y</mi></math></span>，并计入线性阻尼 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>-</mo><mi>γ</mi><mi>ρ</mi><msub><mi>y</mi><mi>t</mi></msub></math></span>，方程扩展为：</p>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><msub><mi>y</mi><mi>tt</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><msub><mi>y</mi><mi>xx</mi></msub><mo>−</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mi>y</mi><mo linebreak="nobreak">,</mo><mspace width="1em"/><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mo>=</mo><mfrac><mi>κ</mi><mi>ρ</mi></mfrac></mrow></math></span>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="符号表，可横向滚动">
+          <table>
           <thead><tr><th>符号</th><th>物理量与单位</th><th>作用</th></tr></thead>
           <tbody>
             <tr><td><strong>T</strong></td><td>张力，N</td><td>提供横向恢复力，决定波速</td></tr>
             <tr><td><strong>ρ</strong></td><td>线密度，kg/m</td><td>决定惯性，<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><msqrt><mrow><mi>T</mi><mo>/</mo><mi>ρ</mi></mrow></msqrt></math></span></td></tr>
-            <tr><td><strong>κ</strong></td><td>地基恢复系数，N/m²</td><td>每单位长度恢复力 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>-</mo><mi>κ</mi><mi>y</mi></math></span>；<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>κ</mi><mo>=</mo><mn>0</mn></math></span> 退化为理想弦</td></tr>
+            <tr><td><strong>κ</strong></td><td>foundation modulus，N/m²</td><td>每单位长度恢复力 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>-</mo><mi>κ</mi><mi>y</mi></math></span>；<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>κ</mi><mo>=</mo><mn>0</mn></math></span> 退化为理想弦</td></tr>
             <tr><td><strong>γ</strong></td><td>阻尼率，s⁻¹</td><td>耗散能量，衰减振幅</td></tr>
             <tr><td><strong>k</strong></td><td>波数，rad/m</td><td><span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi><mo>=</mo><mn>2</mn><mi>π</mi><mo>/</mo><mi>λ</mi></math></span>，描述空间相位密度</td></tr>
           </tbody>
-        </table>
-        <div class="callout warm">
-          <div class="callout-title">符号澄清：两个 k</div>
-          <p>原模拟代码中的 <code>k = 10</code> 是地基劲度系数，波动理论里的 <code>k</code> 是波数，两者量纲不同。本页统一把地基系数记作 <strong>κ</strong>，波数仍记作 <strong>k</strong>。另外，地基项写进 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub></math></span> 时系数须为 s⁻²；若 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>κ</mi><mo>/</mo><mi>ρ</mi></math></span> 具有 s⁻² 量纲，<strong>κ</strong> 的单位应为 N/m²。</p>
+          </table>
         </div>
       </section>
 
       <section id="sec-general">
         <h2>2. 通解与波数 k</h2>
         <p>理想弦（<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>κ</mi><mo>=</mo><mn>0</mn><mo linebreak="nobreak">,</mo><mspace width="0.28em"/><mi>γ</mi><mo>=</mo><mn>0</mn></math></span>）的达朗贝尔通解为两个任意形状的行波之和：</p>
-        <span class="formula"><math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>c</mi><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>c</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>c</mi><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>c</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span>
         <p><span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math></span> 以速度 <strong>c</strong> 向右平移，<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi></math></span> 以速度 <strong>c</strong> 向左平移，形状保持不变。取单色分量 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>A</mi><mi mathvariant="normal">cos</mi><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo>-</mo><mi>ω</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo stretchy="false">)</mo></math></span> 代入方程，得到色散关系：</p>
-        <span class="formula"><math display="block"><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><msup><mi>k</mi><mn>2</mn></msup><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>ω</mi><mo>=</mo><mi>c</mi><mi>k</mi><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>k</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>λ</mi></mfrac><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>ω</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi></mrow></math></span>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><msup><mi>k</mi><mn>2</mn></msup><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>ω</mi><mo>=</mo><mi>c</mi><mi>k</mi><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>k</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>λ</mi></mfrac><mo linebreak="nobreak">,</mo><mspace width="1em"/><mi>ω</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi></mrow></math></span>
         <p><strong>波数 k</strong> 是单位长度内的相位弧度数：<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi><mo>=</mo><mn>2</mn><mi>π</mi><mo>/</mo><mi>λ</mi></math></span>，波长越短，k 越大。频率 <strong>f</strong> 描述时间上的振荡快慢，<strong>k</strong> 描述空间上的振荡快慢，两者通过色散关系 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ω</mi><mo>=</mo><mi>c</mi><mi>k</mi></math></span> 耦合。</p>
         <div class="callout teal">
           <div class="callout-title">频率影响波长；无色散判据看相速度</div>
@@ -164,18 +118,19 @@
       <section id="sec-boundary">
         <h2>3. 边界条件与本征模</h2>
         <p>两端固定给出 Dirichlet 边界条件 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo stretchy="false">(</mo><mn>0</mn><mo linebreak="nobreak">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>y</mi><mo stretchy="false">(</mo><mi>L</mi><mo linebreak="nobreak">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></math></span>。令 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>X</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>T</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math></span> 分离变量，空间方程 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>′</mo><mo>′</mo><mo>+</mo><msup><mi>k</mi><mn>2</mn></msup><mi>X</mi><mo>=</mo><mn>0</mn></math></span> 与两端为零共同筛出离散波数：</p>
-        <span class="formula"><math display="block"><mrow><msub><mi>k</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mi>π</mi></mrow><mi>L</mi></mfrac><mo linebreak="nobreak">,</mo><mspace width="1em"/><msub><mi>X</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mo stretchy="false">)</mo><mo linebreak="nobreak">,</mo><mspace width="1em"/><mtext>n = 1, 2, 3, …</mtext></mrow></math></span>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><msub><mi>k</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mi>π</mi></mrow><mi>L</mi></mfrac><mo linebreak="nobreak">,</mo><mspace width="1em"/><msub><mi>X</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mo stretchy="false">)</mo><mo linebreak="nobreak">,</mo><mspace width="1em"/><mtext>n = 1, 2, 3, …</mtext></mrow></math></span>
         <p>对应的固有频率由色散关系给出。理想弦上 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><mi>c</mi><msub><mi>k</mi><mi>n</mi></msub></math></span>，<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mi>n</mi></msub><mo>=</mo><mi>n</mi><mi>c</mi><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>L</mi><mo stretchy="false">)</mo></math></span>，各阶成整数倍；加入地基项后 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><msqrt><mrow><msup><mi>c</mi><mn>2</mn></msup><msubsup><mi>k</mi><mi>n</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup></mrow></msqrt></math></span>，整数倍关系被破坏。</p>
         <p>任意满足边界条件的初始位移 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mn>0</mn><mo stretchy="false">)</mo></math></span> 与初速度 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mn>0</mn><mo stretchy="false">)</mo></math></span> 展开为正弦级数：</p>
-        <span class="formula"><math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mo>∞</mo></munderover><mrow><mo stretchy="false">[</mo><msub><mi>A</mi><mi>n</mi></msub><mi mathvariant="normal">cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>n</mi></msub><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>B</mi><mi>n</mi></msub><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>n</mi></msub><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mo stretchy="false">)</mo></mrow></mrow></math></span>
-        <span class="formula"><math display="block"><mrow><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>2</mn><mi>L</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mn>0</mn><mo stretchy="false">)</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>k</mi><mi>n</mi></msub><mi>x</mi><mo stretchy="false">)</mo><mi>d</mi><mi>x</mi><mo linebreak="nobreak">,</mo><mspace width="1.5em"/><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>2</mn><mrow><mi>L</mi><msub><mi>ω</mi><mi>n</mi></msub></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mn>0</mn><mo stretchy="false">)</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>k</mi><mi>n</mi></msub><mi>x</mi><mo stretchy="false">)</mo><mi>d</mi><mi>x</mi></mrow></math></span>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mo>∞</mo></munderover><mrow><mo stretchy="false">[</mo><msub><mi>A</mi><mi>n</mi></msub><mi mathvariant="normal">cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>n</mi></msub><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>B</mi><mi>n</mi></msub><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>n</mi></msub><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mo stretchy="false">)</mo></mrow></mrow></math></span>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>2</mn><mi>L</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mn>0</mn><mo stretchy="false">)</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>k</mi><mi>n</mi></msub><mi>x</mi><mo stretchy="false">)</mo><mi>d</mi><mi>x</mi><mo linebreak="nobreak">,</mo><mspace width="1.5em"/><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>2</mn><mrow><mi>L</mi><msub><mi>ω</mi><mi>n</mi></msub></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mn>0</mn><mo stretchy="false">)</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>k</mi><mi>n</mi></msub><mi>x</mi><mo stretchy="false">)</mo><mi>d</mi><mi>x</mi></mrow></math></span>
         <p>原模拟取 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo linebreak="nobreak">,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></math></span>，故全部 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>B</mi><mi>n</mi></msub><mo>=</mo><mn>0</mn></math></span>，所有模态从最大位移同时起振。</p>
       </section>
 
       <section id="sec-dispersion">
         <h2>4. 色散</h2>
         <p><strong>色散</strong>指相速度 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mi>p</mi></msub><mo>=</mo><mi>ω</mi><mo>/</mo><mi>k</mi></math></span> 随频率（或波数）变化，使不同波长的分量以不同速度传播，叠加出的波形在行进中散开。波包包络的传播速度为群速度 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mi>g</mi></msub><mo>=</mo><mi>d</mi><mi>ω</mi><mo>/</mo><mi>d</mi><mi>k</mi></math></span>。</p>
-        <table>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="色散关系对照表，可横向滚动">
+          <table>
           <thead><tr><th>系统</th><th>色散关系</th><th>相速度 / 群速度</th><th>结论</th></tr></thead>
           <tbody>
             <tr>
@@ -194,12 +149,13 @@
               <td>强色散</td>
             </tr>
           </tbody>
-        </table>
+          </table>
+        </div>
         <p>地基项 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>-</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mi>y</mi></math></span> 是保守恢复力，不耗散能量，它改变的是频率与波数之间的映射。ω₀ 较小时频移弱，把 ω₀ 调大可直接在上方波包动画里看到高频分量先跑、波包逐渐展开。</p>
 
         <h3>数值色散与 CFL 条件</h3>
         <p>显式 leapfrog 离散把时空导数换成中心差分，稳定性要求 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi><mo>=</mo><mi>c</mi><mi>Δ</mi><mi>t</mi><mo>/</mo><mi>Δ</mi><mi>x</mi><mi>≤</mi><mn>1</mn></math></span>。离散色散关系为：</p>
-        <span class="formula"><math display="block"><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>ω</mi><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo><mo>=</mo><mi>r</mi><mo>⋅</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>k</mi><mi>Δ</mi><mi>x</mi></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo></mrow></math></span>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>ω</mi><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo><mo>=</mo><mi>r</mi><mo>⋅</mo><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mfrac><mrow><mi>k</mi><mi>Δ</mi><mi>x</mi></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo></mrow></math></span>
         <p><span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi><mo>&lt;</mo><mn>1</mn></math></span> 时，离散波速依赖波数，产生数值色散。<span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi><mo>=</mo><mn>1</mn></math></span> 时上式化为 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ω</mi><mi>Δ</mi><mi>t</mi><mo>=</mo><mi>k</mi><mi>Δ</mi><mi>x</mi></math></span>，数值格式在网格可达到的波数范围内精确无色散，波形按格逐点硬传播。</p>
         <p>原对话取 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi><mo>=</mo><mn>1</mn><mspace width="0.28em"/><mrow mathvariant="normal"><mi>m</mi></mrow><mo linebreak="nobreak">,</mo><mspace width="0.28em"/><mi>n</mi><mo>=</mo><mn>10000</mn><mo linebreak="nobreak">,</mo><mspace width="0.28em"/><mi>Δ</mi><mi>x</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>-</mo><mn>4</mn></mrow></msup><mspace width="0.28em"/><mrow mathvariant="normal"><mi>m</mi></mrow><mo linebreak="nobreak">,</mo><mspace width="0.28em"/><mi>Δ</mi><mi>t</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>-</mo><mn>4</mn></mrow></msup><mspace width="0.28em"/><mrow mathvariant="normal"><mi>s</mi></mrow><mo linebreak="nobreak">,</mo><mspace width="0.28em"/><mi>c</mi><mo>=</mo><mn>100</mn><mspace width="0.28em"/><mrow mathvariant="normal"><mrow><mi>m</mi><mo>/</mo><mi>s</mi></mrow></mrow></math></span>，得到 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi><mo>=</mo><mn>100</mn></math></span>，显式格式必然发散。由 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><msqrt><mrow><mi>T</mi><mo>/</mo><mi>ρ</mi></mrow></msqrt><mi>≤</mi><mi>Δ</mi><mi>x</mi><mo>/</mo><mi>Δ</mi><mi>t</mi></math></span> 反推 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ρ</mi><mi>≥</mi><mi>T</mi><mo stretchy="false">(</mo><mi>Δ</mi><mi>t</mi><mo>/</mo><mi>Δ</mi><mi>x</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></math></span> 后取 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ρ</mi><mo>=</mo><mn>1.01</mn><mspace width="0.28em"/><msub><mi>ρ</mi><mi>min</mi></msub></math></span>，使 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi><mi>≈</mi><mn>0.995</mn></math></span>，计算才稳定。</p>
       </section>
@@ -207,7 +163,7 @@
       <section id="sec-standing">
         <h2>5. 驻波</h2>
         <p>两列等幅、反向传播的行波叠加，利用和差化积：</p>
-        <span class="formula"><math display="block"><mrow><mi>A</mi><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo>−</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>A</mi><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo>+</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>A</mi><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo stretchy="false">)</mo><mi mathvariant="normal">cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span>
+        <span class="formula" tabindex="0" role="region" aria-label="展示公式，可横向滚动"><math display="block"><mrow><mi>A</mi><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo>−</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>A</mi><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo>+</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>A</mi><mi mathvariant="normal">sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo stretchy="false">)</mo><mi mathvariant="normal">cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span>
         <p>空间包络 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mn>2</mn><mi>A</mi><mi mathvariant="normal">sin</mi><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo stretchy="false">)</mo></math></span> 固定不动，时间因子 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">cos</mi><mo stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo stretchy="false">)</mo></math></span> 让各点同频振动，这就是驻波。<strong>节点</strong>满足 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">sin</mi><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></math></span>，<strong>腹点</strong>满足 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>|</mo><mi mathvariant="normal">sin</mi><mo stretchy="false">(</mo><mi>k</mi><mi>x</mi><mo stretchy="false">)</mo><mo>|</mo><mo>=</mo><mn>1</mn></math></span>。固定端本身必须是节点，于是要求 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi><mi>L</mi><mo>=</mo><mi>n</mi><mi>π</mi></math></span>，正好回到第 3 节的离散本征波数。</p>
         <p>基模 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mo>=</mo><mn>1</mn></math></span> 的位移为 <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>A</mi><mi mathvariant="normal">sin</mi><mo stretchy="false">(</mo><mi>π</mi><mi>x</mi><mo>/</mo><mi>L</mi><mo stretchy="false">)</mo><mi mathvariant="normal">cos</mi><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>1</mn></msub><mi>t</mi><mo stretchy="false">)</mo></math></span>：空间形状是正弦，时间变化是余弦。书上画的"余弦波"通常指单一本征模的时间振荡，前提是初始位移恰好取成本征函数。</p>
       </section>
@@ -226,7 +182,7 @@
           <div class="callout-title">建议的观察顺序</div>
           <p>先选「基模 sin(πx/L)」看单一驻波与节点；换「折线」看模态谱展开与尖角往复；再选「高斯波包」，把 ω₀ 从 0 调至 6 rad/s，对比无色散平移与有色散展宽；最后加 γ ≈ 0.6 s⁻¹ 观察高频衰减。把 CFL 从 0.90 调到 1.00，可看到数值色散趋近于零。</p>
         </div>
-        <p style="font-size:13px;color:var(--text-muted);margin-top:16px;">内容口径：围绕分享对话中的模型与问题整理，统一了地基系数与波数的符号，并补充了单位量纲与离散色散关系；文中数值实验均为本页浏览器端有限差分计算结果。</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:16px;">内容口径：围绕分享对话中的模型与问题整理，补充了单位量纲与离散色散关系；文中数值实验均为本页浏览器端有限差分计算结果。</p>
       </section>
     </div>
   </main>
@@ -238,37 +194,87 @@
     </div>
   </footer>
 
+  <script src="../../assets/vendor/lil-gui.umd.min.js"></script>
   <script>
   (function () {
     'use strict';
 
-    var L = 1.0, N = 240, dx = L / N, TENSION = 1000.0, AMP = 0.32;
+    var L = 1.0, N = 240, dx = L / N, TENSION = 1000.0, AMP = 0.32, M = 16;
     var W = 900, H = 340, PAD_L = 54, PAD_R = 30, CY = H / 2, Y_SCALE = 108 / AMP;
-
-    var state = {
-      c: 1.0, r: 0.90, w0: 0.0, gamma: 0.0, speed: 1.0,
-      mode: 'mode1', seed: 42, trail: true, nodes: true,
-      running: true, time: 0, step: 0
+    var ink = {
+      bg: '#FFFFFF',
+      grid: '#ECECF0',
+      ref: '#86868B',
+      curve: '#0071E3',
+      node: '#E8720C',
+      ghost: '#D4E8FC'
     };
 
-    var yPrev, yCurr, yNext, y0, modes, trails = [];
-    var mainCanvas = document.getElementById('mainCanvas');
-    var specCanvas = document.getElementById('specCanvas');
-    var dispCanvas = document.getElementById('dispCanvas');
-    var ctxMain = mainCanvas.getContext('2d');
-    var ctxSpec = specCanvas.getContext('2d');
-    var ctxDisp = dispCanvas.getContext('2d');
+    var DEFAULTS = {
+      mode: 'mode1', c: 1.00, w0: 0.0, gamma: 0.00,
+      r: 0.90, speed: 1.0, trail: true, nodes: true
+    };
+    var state = Object.assign({}, DEFAULTS, {
+      seed: 42, running: true, time: 0, step: 0
+    });
 
-    function setupHiDPI(canvas, ctx, w, h) {
+    var INIT_LABELS = {
+      mode1: '基模 sin(πx/L)',
+      mode3: '三阶模 sin(3πx/L)',
+      fold: '折线：随机 2 点线性插值',
+      pulse: '高斯波包（看色散）',
+      triangle: '三角尖峰'
+    };
+    var SPEC_SUFFIX = {
+      mode1: '对应第 1 阶单根柱。',
+      mode3: '对应第 3 阶单根柱。',
+      fold: '的 16 阶离散投影系数分布。',
+      pulse: '的 16 阶离散投影系数分布。',
+      triangle: '的 16 阶离散投影系数分布。'
+    };
+    var PARAM_META = {
+      c: { label: '波速 c', unit: 'm/s', aria: '波速 c，单位米每秒', digits: 2 },
+      w0: { label: '地基特征频率 ω₀', unit: 'rad/s', aria: '地基特征频率 ω₀，单位弧度每秒', digits: 1 },
+      gamma: { label: '阻尼率 γ', unit: 's⁻¹', aria: '阻尼率 γ，单位每秒', digits: 2 },
+      r: { label: 'CFL 数 r', unit: '无量纲', aria: 'CFL 数 r，无量纲', digits: 2 },
+      speed: { label: '播放速度', unit: '倍', aria: '播放速度，单位倍速', digits: 2 }
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function fmt(v, d) { return Number(v).toFixed(d); }
+
+    var statusEl = $('liveStatus');
+    var announceTimer = null;
+    function announce(msg) {
+      statusEl.textContent = '';
+      window.clearTimeout(announceTimer);
+      announceTimer = window.setTimeout(function () { statusEl.textContent = msg; }, 20);
+    }
+    var terminalTimer = null;
+    function announceTerminal(msg) {
+      window.clearTimeout(terminalTimer);
+      terminalTimer = window.setTimeout(function () { announce(msg); }, 400);
+    }
+
+    function setup(canvas, w, h) {
       var dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.aspectRatio = w + ' / ' + h;
+      var ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = ink.bg;
+      ctx.fillRect(0, 0, w, h);
+      return ctx;
     }
-    setupHiDPI(mainCanvas, ctxMain, W, H);
-    setupHiDPI(specCanvas, ctxSpec, 440, 210);
-    setupHiDPI(dispCanvas, ctxDisp, 440, 210);
+
+    var ctxMain = setup($('mainCanvas'), W, H);
+    var ctxSpec = setup($('specCanvas'), 440, 210);
+    var ctxDisp = setup($('dispCanvas'), 440, 210);
+
+    var yPrev, yCurr, yNext, y0, modes, trails = [], dominant = 1;
+    var randomInits = { fold: true, pulse: true };
+    var lastMainAria = '';
 
     function derived() {
       var dt = state.r * dx / state.c;
@@ -337,7 +343,7 @@
     }
 
     function computeModes() {
-      var M = 16, out = new Array(M);
+      var out = new Array(M);
       for (var n = 1; n <= M; n++) {
         var s = 0;
         for (var i = 1; i < N; i++) {
@@ -348,19 +354,13 @@
       return out;
     }
 
-    function reset() {
-      y0 = makeInitial();
-      yPrev = Float64Array.from(y0);
-      yCurr = Float64Array.from(y0);
-      yNext = new Float64Array(N + 1);
-      modes = computeModes();
-      trails = [];
-      state.time = 0;
-      state.step = 0;
-      updateReadouts();
-      drawSpec();
-      drawDisp();
-      drawMain();
+    function dominantMode() {
+      var best = 1, maxAbs = -1;
+      for (var m = 0; m < M; m++) {
+        var a = Math.abs(modes[m]);
+        if (a > maxAbs) { maxAbs = a; best = m + 1; }
+      }
+      return best;
     }
 
     function stepOnce() {
@@ -383,60 +383,50 @@
 
     function drawMain() {
       var ctx = ctxMain;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#fbfcfe';
+      ctx.fillStyle = ink.bg;
       ctx.fillRect(0, 0, W, H);
 
-      // grid
-      ctx.strokeStyle = '#e8eef6';
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = ink.ref;
       ctx.lineWidth = 1;
-      ctx.font = '11px ui-monospace, Consolas, monospace';
-      ctx.fillStyle = '#94a3b8';
-      for (var g = 0; g <= 5; g++) {
-        var gx = xPx(g * L / 5);
-        ctx.beginPath(); ctx.moveTo(gx, 26); ctx.lineTo(gx, H - 28); ctx.stroke();
+      ctx.strokeStyle = ink.grid;
+      var g, gx, gy;
+      for (g = 0; g <= 5; g++) {
+        gx = xPx(g * L / 5);
+        ctx.beginPath();
+        ctx.moveTo(gx, 26);
+        ctx.lineTo(gx, H - 28);
+        ctx.stroke();
         ctx.textAlign = 'center';
         ctx.fillText((g / 5).toFixed(1), gx, H - 10);
       }
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.beginPath(); ctx.moveTo(PAD_L, CY); ctx.lineTo(xPx(L), CY); ctx.stroke();
-      ctx.setLineDash([]);
+      for (g = -1; g <= 1; g++) {
+        gy = yPx(g * AMP);
+        ctx.beginPath();
+        ctx.moveTo(PAD_L, gy);
+        ctx.lineTo(xPx(L), gy);
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = ink.ref;
+      ctx.beginPath();
+      ctx.moveTo(PAD_L, CY);
+      ctx.lineTo(xPx(L), CY);
+      ctx.stroke();
+      ctx.restore();
+
       ctx.textAlign = 'right';
       ctx.fillText('y = 0', PAD_L - 8, CY + 4);
       ctx.fillText('+' + AMP.toFixed(2), PAD_L - 8, yPx(AMP) + 4);
       ctx.fillText('-' + AMP.toFixed(2), PAD_L - 8, yPx(-AMP) + 4);
 
-      // dominant mode nodes
-      if (state.nodes && modes) {
-        var dom = 1, best = -1;
-        for (var m = 0; m < modes.length; m++) {
-          if (Math.abs(modes[m]) > best) { best = Math.abs(modes[m]); dom = m + 1; }
-        }
-        ctx.save();
-        ctx.strokeStyle = '#f59e0b';
-        ctx.fillStyle = '#f59e0b';
-        ctx.setLineDash([2, 4]);
-        ctx.lineWidth = 1;
-        for (var j = 1; j < dom; j++) {
-          var nx = xPx(j * L / dom);
-          ctx.beginPath(); ctx.moveTo(nx, 34); ctx.lineTo(nx, H - 30); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.beginPath(); ctx.arc(nx, CY, 4, 0, 2 * Math.PI); ctx.stroke();
-          ctx.setLineDash([2, 4]);
-        }
-        ctx.restore();
-        ctx.fillStyle = '#b45309';
-        ctx.textAlign = 'right';
-        ctx.fillText('节点 · 主导模态 n=' + dom, xPx(L) - 4, 18);
-      }
-
-      // trails: light -> dark
-      if (state.trail) {
+      if (state.trail && trails.length) {
         for (var t = 0; t < trails.length; t++) {
           var frac = (t + 1) / trails.length;
           var arr = trails[t];
-          ctx.strokeStyle = 'rgba(37, 99, 235, ' + (0.08 + 0.34 * frac).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(0, 113, 227, ' + (0.08 + 0.30 * frac).toFixed(3) + ')';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           for (var ti = 0; ti <= N; ti++) {
@@ -445,15 +435,17 @@
           }
           ctx.stroke();
         }
+        ctx.fillStyle = ink.ref;
+        ctx.textAlign = 'left';
+        ctx.fillText('时间残影', PAD_L + 160, 18);
       }
 
-      // current string with soft fill
       ctx.beginPath();
       ctx.moveTo(xPx(0), CY);
-      for (var i = 0; i <= N; i++) ctx.lineTo(xPx(i * dx), yPx(yCurr[i]));
+      for (var f = 0; f <= N; f++) ctx.lineTo(xPx(f * dx), yPx(yCurr[f]));
       ctx.lineTo(xPx(L), CY);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.07)';
+      ctx.fillStyle = 'rgba(0, 113, 227, 0.06)';
       ctx.fill();
 
       ctx.beginPath();
@@ -461,70 +453,133 @@
         var px = xPx(k * dx), py = yPx(yCurr[k]);
         if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
-      ctx.strokeStyle = '#1d4ed8';
+      ctx.strokeStyle = ink.curve;
       ctx.lineWidth = 2.4;
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // fixed ends
       [0, L].forEach(function (xEnd) {
         var ex = xPx(xEnd);
-        ctx.fillStyle = '#334155';
+        ctx.fillStyle = ink.ref;
         ctx.beginPath();
         ctx.moveTo(ex, CY);
         ctx.lineTo(ex - 7, CY + 13);
         ctx.lineTo(ex + 7, CY + 13);
         ctx.closePath();
         ctx.fill();
-        ctx.beginPath(); ctx.arc(ex, CY, 3.5, 0, 2 * Math.PI);
-        ctx.fillStyle = '#0f172a'; ctx.fill();
+        ctx.fillStyle = '#1D1D1F';
+        ctx.beginPath();
+        ctx.arc(ex, CY, 3.5, 0, 2 * Math.PI);
+        ctx.fill();
       });
+
+      if (state.nodes && modes) {
+        ctx.save();
+        ctx.setLineDash([2, 4]);
+        ctx.strokeStyle = ink.node;
+        ctx.lineWidth = 1;
+        for (var j = 0; j <= dominant; j++) {
+          var nx = xPx(j * L / dominant);
+          ctx.beginPath();
+          ctx.moveTo(nx, 34);
+          ctx.lineTo(nx, H - 30);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = ink.node;
+        for (var m = 0; m <= dominant; m++) {
+          var mx = xPx(m * L / dominant);
+          ctx.beginPath();
+          ctx.arc(mx, CY, 4.5, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+        ctx.textAlign = 'left';
+        ctx.fillText('节点 · 主导模态 n = ' + dominant, PAD_L, 18);
+      }
+
+      var aria = '一维弦振动实时波形，当前初值' + INIT_LABELS[state.mode] +
+        '，主导模态 n = ' + dominant +
+        '，节点图层' + (state.nodes ? '已开启' : '已关闭') +
+        '，时间残影图层' + (state.trail ? '已开启' : '已关闭');
+      if (aria !== lastMainAria) {
+        $('mainCanvas').setAttribute('aria-label', aria);
+        lastMainAria = aria;
+      }
     }
 
     function drawSpec() {
       var ctx = ctxSpec, w = 440, h = 210;
-      ctx.clearRect(0, 0, w, h);
       var padL = 36, padB = 28, padT = 18, padR = 12;
       var base = h - padB, top = padT, plotW = w - padL - padR;
-      var maxA = 0;
-      for (var i = 0; i < modes.length; i++) maxA = Math.max(maxA, Math.abs(modes[i]));
-      if (maxA < 1e-6) maxA = 1;
+      ctx.fillStyle = ink.bg;
+      ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(padL, base); ctx.lineTo(w - padR, base); ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, Consolas, monospace';
+      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.strokeStyle = ink.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, base);
+      ctx.lineTo(w - padR, base);
+      ctx.stroke();
+
+      ctx.fillStyle = ink.ref;
       ctx.textAlign = 'right';
       ctx.fillText('1.0', padL - 5, top + 4);
       ctx.fillText('0', padL - 5, base + 3);
 
-      var slot = plotW / modes.length, bw = Math.max(6, slot * 0.62);
-      for (var m = 0; m < modes.length; m++) {
-        var val = Math.abs(modes[m]) / maxA;
+      var maxAbs = 0;
+      for (var k = 0; k < M; k++) maxAbs = Math.max(maxAbs, Math.abs(modes[k]));
+      if (maxAbs < 1e-9) maxAbs = 1;
+
+      var slot = plotW / M, bw = Math.max(6, slot * 0.62);
+      for (var m = 0; m < M; m++) {
+        var val = Math.abs(modes[m]) / maxAbs;
         var bh = val * (base - top);
         var bx = padL + m * slot + (slot - bw) / 2;
-        ctx.fillStyle = m === 0 ? '#2563eb' : '#60a5fa';
-        ctx.fillRect(bx, base - bh, bw, bh);
-        ctx.fillStyle = '#64748b';
+        var isDom = (m + 1 === dominant);
+        ctx.fillStyle = isDom ? ink.curve : ink.grid;
+        ctx.fillRect(bx, base - bh, bw, Math.max(2, bh));
+        ctx.fillStyle = ink.ref;
         ctx.textAlign = 'center';
-        if (m % 2 === 0 || m === 0) ctx.fillText(String(m + 1), bx + bw / 2, base + 15);
+        if (m % 2 === 0 || isDom) ctx.fillText(String(m + 1), bx + bw / 2, base + 15);
+        if (isDom) {
+          ctx.fillStyle = ink.node;
+          ctx.beginPath();
+          ctx.arc(bx + bw / 2, top - 4, 3, 0, 2 * Math.PI);
+          ctx.fill();
+        }
       }
-      ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+      ctx.fillStyle = ink.ref;
+      ctx.textAlign = 'right';
       ctx.fillText('模态阶数 n', w - padR, h - 3);
+
+      $('specDesc').textContent = '正弦级数投影；当前初值「' + INIT_LABELS[state.mode] + '」' + SPEC_SUFFIX[state.mode];
+      $('specCanvas').setAttribute('aria-label',
+        INIT_LABELS[state.mode] + '的 16 阶离散模态谱，主导模态 n = ' + dominant);
     }
 
     function drawDisp() {
       var ctx = ctxDisp, w = 440, h = 210;
-      ctx.clearRect(0, 0, w, h);
       var padL = 40, padB = 28, padT = 18, padR = 14;
       var base = h - padB, top = padT, plotW = w - padL - padR, plotH = base - top;
-      var kMax = 4 * Math.PI, wMax = Math.max(4, state.c * kMax * 1.05, Math.sqrt(state.c * state.c * kMax * kMax + state.w0 * state.w0) * 1.05);
-      function kx(k) { return padL + (k / kMax) * plotW; }
-      function wy(om) { return base - (om / wMax) * plotH; }
+      var c = state.c, w0 = state.w0, kMax = 4 * Math.PI;
+      var wMax = Math.sqrt(c * c * kMax * kMax + w0 * w0) * 1.05;
+      var kx = function (k) { return padL + (k / kMax) * plotW; };
+      var wy = function (om) { return base - (om / wMax) * plotH; };
+      ctx.fillStyle = ink.bg;
+      ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(padL, base); ctx.lineTo(w - padR, base); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(padL, top); ctx.lineTo(padL, base); ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, Consolas, monospace';
+      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.strokeStyle = ink.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, base);
+      ctx.lineTo(w - padR, base);
+      ctx.moveTo(padL, top);
+      ctx.lineTo(padL, base);
+      ctx.stroke();
+
+      ctx.fillStyle = ink.ref;
       ctx.textAlign = 'right';
       ctx.fillText(wMax.toFixed(0), padL - 5, top + 4);
       ctx.fillText('0', padL - 5, base + 3);
@@ -533,98 +588,299 @@
         ctx.fillText(idx === 0 ? '0' : idx + 'π', kx(kv), base + 15);
       });
 
-      // ideal string omega = c k
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = ink.ref;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(kx(0), wy(0)); ctx.lineTo(kx(kMax), wy(state.c * kMax));
+      ctx.moveTo(kx(0), wy(0));
+      ctx.lineTo(kx(kMax), wy(c * kMax));
       ctx.stroke();
       ctx.restore();
 
-      // current omega = sqrt(c^2 k^2 + w0^2)
       ctx.beginPath();
       for (var s = 0; s <= 120; s++) {
-        var kv2 = kMax * s / 120;
-        var om2 = Math.sqrt(state.c * state.c * kv2 * kv2 + state.w0 * state.w0);
-        if (s === 0) ctx.moveTo(kx(kv2), wy(om2)); else ctx.lineTo(kx(kv2), wy(om2));
+        var kv = kMax * s / 120;
+        var om = Math.sqrt(c * c * kv * kv + w0 * w0);
+        if (s === 0) ctx.moveTo(kx(kv), wy(om)); else ctx.lineTo(kx(kv), wy(om));
       }
-      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.strokeStyle = ink.curve;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
 
-      // eigenmode samples
+      ctx.fillStyle = ink.node;
       for (var n = 1; n <= 4; n++) {
-        var kn = n * Math.PI / L;
-        var omn = Math.sqrt(state.c * state.c * kn * kn + state.w0 * state.w0);
-        ctx.beginPath(); ctx.arc(kx(kn), wy(omn), 3.5, 0, 2 * Math.PI);
-        ctx.fillStyle = '#ea580c'; ctx.fill();
+        var kn = n * Math.PI;
+        var omn = Math.sqrt(c * c * kn * kn + w0 * w0);
+        ctx.beginPath();
+        ctx.arc(kx(kn), wy(omn), 3.5, 0, 2 * Math.PI);
+        ctx.fill();
       }
-      var d = derived();
-      ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
-      ctx.fillText('v_p(k₁)=' + d.vp1.toFixed(3) + '  v_g(k₁)=' + d.vg1.toFixed(3) + ' m/s', w - padR, h - 3);
-      ctx.fillStyle = '#475569'; ctx.textAlign = 'left';
+      ctx.fillStyle = ink.ref;
+      ctx.textAlign = 'left';
       ctx.fillText('ω (rad/s)', 6, 12);
-      ctx.fillText('k (rad/m)', w - 74, 12);
+      ctx.textAlign = 'right';
+      ctx.fillText('ω₀ = ' + fmt(w0, 1) + ' rad/s', w - padR, 12);
+      var d = derived();
+      ctx.fillText('k (rad/m)  v_p(k₁)=' + fmt(d.vp1, 3) + '  v_g(k₁)=' + fmt(d.vg1, 3) + ' m/s', w - padR, h - 3);
+
+      $('dispDesc').textContent =
+        '灰色虚线为理想弦 ω = ck；蓝色曲线为 c = ' + fmt(c, 2) + ' m/s、ω₀ = ' + fmt(w0, 1) +
+        ' rad/s 时的 ω = √(c²k² + ω₀²)；橙色圆点标出本征波数。';
+      $('dispCanvas').setAttribute('aria-label',
+        '理想弦与 c = ' + fmt(c, 2) + ' m/s、ω₀ = ' + fmt(w0, 1) + ' rad/s 时的色散关系对照曲线');
     }
 
     function updateReadouts() {
       var d = derived();
-      document.getElementById('roC').textContent = state.c.toFixed(2);
-      document.getElementById('roRho').textContent = d.rho.toFixed(0);
-      document.getElementById('roCfl').textContent = state.r.toFixed(2);
-      document.getElementById('roDt').textContent = (d.dt * 1000).toFixed(2);
-      document.getElementById('roKappa').textContent = d.kappa.toFixed(0);
-      document.getElementById('roF1').textContent = d.f1.toFixed(3);
-      document.getElementById('roVp').textContent = d.vp1.toFixed(3);
-      document.getElementById('roVg').textContent = d.vg1.toFixed(3);
-      document.getElementById('timeReadout').textContent = state.time.toFixed(3) + ' s';
-      document.getElementById('valC').textContent = state.c.toFixed(2) + ' m/s';
-      document.getElementById('valW0').textContent = state.w0.toFixed(1) + ' rad/s';
-      document.getElementById('valGamma').textContent = state.gamma.toFixed(2) + ' s⁻¹';
-      document.getElementById('valR').textContent = state.r.toFixed(2);
-      document.getElementById('valSpeed').textContent = state.speed.toFixed(2) + '×';
+      $('roC').textContent = fmt(state.c, 2);
+      $('roRho').textContent = fmt(d.rho, 0);
+      $('roCfl').textContent = fmt(state.r, 2);
+      $('roDt').textContent = fmt(d.dt * 1000, 2);
+      $('roKappa').textContent = fmt(d.kappa, d.kappa < 100 ? 1 : 0);
+      $('roF1').textContent = fmt(d.f1, 3);
+      $('roVp').textContent = fmt(d.vp1, 3);
+      $('roVg').textContent = fmt(d.vg1, 3);
+      $('timeReadout').textContent = state.time.toFixed(3) + ' s';
     }
 
-    function bindRange(id, key, resetSim) {
-      var el = document.getElementById(id);
-      el.addEventListener('input', function () {
-        state[key] = parseFloat(el.value);
-        if (resetSim) reset(); else updateReadouts();
+    /* ---------- lil-gui 图上集成控制 ---------- */
+    var gui = new window.lil.GUI({
+      container: $('canvasFrame'),
+      title: '参数',
+      width: 240,
+      autoPlace: false,
+      touchStyles: false
+    });
+
+    function allFolders() { return [gui].concat(gui.foldersRecursive()); }
+
+    function syncFolderAria(folder) {
+      folder.$title.setAttribute('aria-expanded', String(!folder._closed));
+      folder.$title.setAttribute('aria-controls', folder.$children.id);
+    }
+
+    function prepareFolder(folder, key) {
+      folder.$title.id = 'gui-' + key + '-title';
+      folder.$children.id = 'gui-' + key + '-children';
+      folder.$title.setAttribute('role', 'button');
+      folder.$title.setAttribute('tabindex', '0');
+      syncFolderAria(folder);
+      folder.$title.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          folder.$title.click();
+        }
       });
     }
-    bindRange('sliderC', 'c', true);
-    bindRange('sliderW0', 'w0', true);
-    bindRange('sliderGamma', 'gamma', true);
-    bindRange('sliderR', 'r', true);
-    bindRange('sliderSpeed', 'speed', false);
 
-    document.getElementById('modeSelect').addEventListener('change', function (e) {
-      state.mode = e.target.value;
-      reset();
+    gui.domElement.setAttribute('role', 'group');
+    gui.domElement.setAttribute('aria-labelledby', 'gui-root-title');
+    prepareFolder(gui, 'root');
+
+    var fInit = gui.addFolder('初值');
+    var fPhys = gui.addFolder('物理参数');
+    var fView = gui.addFolder('显示选项');
+    var fAct = gui.addFolder('动作');
+    prepareFolder(fInit, 'init');
+    prepareFolder(fPhys, 'phys');
+    prepareFolder(fView, 'view');
+    prepareFolder(fAct, 'act');
+
+    /* 默认禁拖动：捕获阶段拦截标题栏指针按下，保留点击折叠 */
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (type) {
+      gui.domElement.addEventListener(type, function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('.lil-title, .title')) e.stopPropagation();
+      }, true);
     });
-    document.getElementById('chkTrail').addEventListener('change', function (e) {
-      state.trail = e.target.checked;
-      if (!state.trail) trails = [];
+    gui.domElement.addEventListener('click', function (e) {
+      var title = e.target && e.target.closest && e.target.closest('.lil-title, .title');
+      if (!title || !gui.domElement.contains(title)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var folders = allFolders();
+      var folder = null;
+      for (var i = 0; i < folders.length; i++) {
+        if (folders[i].$title === title) { folder = folders[i]; break; }
+      }
+      if (!folder) return;
+      var willOpen = folder._closed;
+      if (willOpen) folder.open(); else folder.close();
+      syncFolderAria(folder);
+      announce((willOpen ? '已展开' : '已收起') + folder._title + '分组');
+    }, true);
+
+    function restart() {
+      y0 = makeInitial();
+      yPrev = Float64Array.from(y0);
+      yCurr = Float64Array.from(y0);
+      yNext = new Float64Array(N + 1);
+      modes = computeModes();
+      dominant = dominantMode();
+      trails = [];
+      state.time = 0;
+      state.step = 0;
+      updateReadouts();
+      drawSpec();
+      drawDisp();
       drawMain();
-    });
-    document.getElementById('chkNodes').addEventListener('change', function (e) {
-      state.nodes = e.target.checked;
-      drawMain();
-    });
-    document.getElementById('btnPlay').addEventListener('click', function (e) {
-      state.running = !state.running;
-      e.target.textContent = state.running ? '暂停' : '继续';
-    });
-    document.getElementById('btnReset').addEventListener('click', reset);
-    document.getElementById('btnReroll').addEventListener('click', function () {
-      state.seed++;
-      reset();
+      syncReroll();
+    }
+
+    var ctlInitial = fInit.add(state, 'mode', {
+      '基模 sin(πx/L)': 'mode1',
+      '三阶模 sin(3πx/L)': 'mode3',
+      '折线：随机 2 点线性插值': 'fold',
+      '高斯波包（看色散）': 'pulse',
+      '三角尖峰': 'triangle'
+    }).name('初始位移 y(x,0)');
+    ctlInitial.$select.setAttribute('aria-label', '初始位移 y(x,0)，选择初值类型');
+    ctlInitial.onChange(function (v) {
+      restart();
+      announce('初始位移已切换为' + INIT_LABELS[v] + '，主导模态 n = ' + dominant);
     });
 
-    var lastFrame = 0, trailCounter = 0;
-    function frame(ts) {
-      if (!lastFrame) lastFrame = ts;
-      var elapsed = Math.min(0.05, (ts - lastFrame) / 1000);
-      lastFrame = ts;
+    var numericCtls = {};
+    var sliderSync = {};
+    function setupNumber(folder, key, min, max, step, decimals) {
+      var meta = PARAM_META[key];
+      var ctl = folder.add(state, key, min, max, step).name(meta.label).decimals(decimals);
+      ctl.$input.setAttribute('aria-label', meta.aria);
+      var slider = ctl.$slider;
+
+      function syncSlider() {
+        var v = ctl.getValue();
+        slider.setAttribute('role', 'slider');
+        slider.setAttribute('tabindex', '0');
+        slider.setAttribute('aria-label', meta.aria);
+        slider.setAttribute('aria-valuemin', String(min));
+        slider.setAttribute('aria-valuemax', String(max));
+        slider.setAttribute('aria-valuenow', fmt(v, decimals));
+        slider.setAttribute('aria-valuetext', fmt(v, decimals) + ' ' + meta.unit);
+      }
+      syncSlider();
+
+      slider.addEventListener('keydown', function (e) {
+        var cur = ctl.getValue(), next = cur, st = step;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = cur + st;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = cur - st;
+        else if (e.key === 'PageUp') next = cur + 10 * st;
+        else if (e.key === 'PageDown') next = cur - 10 * st;
+        else if (e.key === 'Home') next = min;
+        else if (e.key === 'End') next = max;
+        else return;
+        e.preventDefault();
+        next = Math.min(max, Math.max(min, Number(next.toFixed(4))));
+        ctl.setValue(next);
+        ctl._callOnFinishChange();
+        syncSlider();
+      });
+
+      ctl.$input.addEventListener('change', function () {
+        var raw = parseFloat(ctl.$input.value);
+        if (!isNaN(raw) && raw !== ctl.getValue()) {
+          announce(meta.label + '已钳制到 ' + fmt(ctl.getValue(), decimals) + ' ' + meta.unit);
+        }
+        syncSlider();
+      });
+
+      ctl.onChange(function () {
+        syncSlider();
+        if (key === 'speed') updateReadouts(); else restart();
+      });
+      ctl.onFinishChange(function (v) {
+        syncSlider();
+        announceTerminal(meta.label + ' ' + fmt(v, decimals) + ' ' + meta.unit);
+      });
+      numericCtls[key] = ctl;
+      sliderSync[key] = syncSlider;
+      return ctl;
+    }
+
+    setupNumber(fPhys, 'c', 0.3, 2.0, 0.05, 2);
+    setupNumber(fPhys, 'w0', 0, 12, 0.5, 1);
+    setupNumber(fPhys, 'gamma', 0, 1.5, 0.05, 2);
+    setupNumber(fPhys, 'r', 0.25, 1.00, 0.01, 2);
+    setupNumber(fView, 'speed', 0.25, 2.0, 0.25, 2);
+
+    var ctlTrail = fView.add(state, 'trail').name('时间残影');
+    ctlTrail.$input.setAttribute('aria-label', '时间残影参考图层开关');
+    ctlTrail.onChange(function (v) {
+      if (!v) trails = [];
+      drawMain();
+      announce('时间残影图层' + (v ? '已开启' : '已关闭'));
+    });
+
+    var ctlNodes = fView.add(state, 'nodes').name('主导模态节点');
+    ctlNodes.$input.setAttribute('aria-label', '主导模态节点图层开关');
+    ctlNodes.onChange(function (v) {
+      drawMain();
+      announce('主导模态节点图层' + (v ? '已开启' : '已关闭'));
+    });
+
+    var actions = {
+      play: function () {
+        state.running = !state.running;
+        ctlPlay.name(state.running ? '暂停' : '继续');
+        ctlPlay.$button.setAttribute('aria-label', state.running ? '暂停动画' : '继续播放动画');
+        announce(state.running ? '已继续播放' : '已暂停');
+      },
+      reset: function () {
+        Object.assign(state, DEFAULTS);
+        state.seed = 42;
+        state.running = true;
+        ctlPlay.name('暂停');
+        ctlPlay.$button.setAttribute('aria-label', '暂停动画');
+        gui.controllersRecursive().forEach(function (c) { c.updateDisplay(); });
+        Object.keys(sliderSync).forEach(function (k) { sliderSync[k](); });
+        restart();
+        announce('已重置为基模与默认参数');
+      },
+      reroll: function () {
+        state.seed += 1;
+        restart();
+        announce('已重新采样' + INIT_LABELS[state.mode] + '初值');
+      }
+    };
+
+    var ctlPlay = fAct.add(actions, 'play').name('暂停');
+    ctlPlay.$button.setAttribute('aria-label', '暂停动画');
+
+    var ctlReset = fAct.add(actions, 'reset').name('重置');
+    ctlReset.$button.setAttribute('aria-label', '重置为基模与默认参数');
+
+    var ctlReroll = fAct.add(actions, 'reroll').name('换初值');
+    ctlReroll.$button.setAttribute('aria-label', '换初值，仅随机初值可用');
+    var rerollNote = document.createElement('div');
+    rerollNote.className = 'gui-note';
+    rerollNote.textContent = '仅随机初值可用';
+    fAct.$children.appendChild(rerollNote);
+
+    function syncReroll() {
+      var enabled = !!randomInits[state.mode];
+      if (enabled) ctlReroll.enable(); else ctlReroll.disable();
+      rerollNote.hidden = enabled;
+      ctlReroll.$button.setAttribute('aria-label',
+        enabled ? '换初值，重新采样当前随机初值' : '换初值，仅随机初值可用');
+    }
+
+    /* 响应式默认折叠（仅初始化时应用一次） */
+    var isCoarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    var vw = window.innerWidth;
+    if (vw <= 640 || (isCoarse && vw <= 880)) gui.close(); else gui.open();
+    if (vw <= 760) {
+      fInit.open(); fPhys.close(); fView.close(); fAct.close();
+    } else {
+      fInit.open(); fPhys.open(); fView.close(); fAct.close();
+    }
+    allFolders().forEach(syncFolderAria);
+
+    restart();
+    requestAnimationFrame(function frame(ts) {
+      if (!frame.last) frame.last = ts;
+      var elapsed = Math.min(0.05, (ts - frame.last) / 1000);
+      frame.last = ts;
       if (state.running) {
         var d = derived();
         var target = elapsed * state.speed;
@@ -634,14 +890,11 @@
           trails.push(Float64Array.from(yCurr));
           if (trails.length > 8) trails.shift();
         }
-        document.getElementById('timeReadout').textContent = state.time.toFixed(3) + ' s';
+        $('timeReadout').textContent = state.time.toFixed(3) + ' s';
       }
       drawMain();
       requestAnimationFrame(frame);
-    }
-
-    reset();
-    requestAnimationFrame(frame);
+    });
   })();
   </script>
 </body>
